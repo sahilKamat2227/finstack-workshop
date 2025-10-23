@@ -3,12 +3,14 @@
 import { useState, useEffect } from 'react'
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from 'chart.js'
 import { Line } from 'react-chartjs-2'
+import LoanSummaryWidget from '@/components/LoanSummaryWidget'
+import DashboardSummaryCards from '@/components/DashboardSummaryCards'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend)
 
 export default function Dashboard() {
   const [isLoading, setIsLoading] = useState(true)
-  const [chartData, setChartData] = useState(null)
+  const [chartData, setChartData] = useState<any>(null)
 
   useEffect(() => {
     // Simulate API call
@@ -32,7 +34,7 @@ export default function Dashboard() {
   // BUG: High CPU usage on hover (unoptimized chart re-render)
   const handleChartHover = () => {
     // Intentionally causing re-renders on every hover
-    setChartData(prev => prev ? { ...prev } : null)
+    setChartData((prev: any) => prev ? { ...prev } : null)
   }
 
   const chartOptions = {
@@ -57,50 +59,24 @@ export default function Dashboard() {
           <p className="text-gray-600">Welcome back! Here's your financial overview.</p>
         </div>
 
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm">💰</span>
-                </div>
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Total Balance</p>
-                {/* BUG: Contrast ratio too low for card text (WCAG 1.4.3) */}
-                <p className="text-2xl font-semibold text-gray-400">$45,230.50</p>
-              </div>
-            </div>
-          </div>
+        {/* Dynamic Summary Cards */}
+        <DashboardSummaryCards />
 
+        {/* Account Summary Section with Loan Widget */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm">📈</span>
-                </div>
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Investments</p>
-                <p className="text-2xl font-semibold text-gray-900">$23,450.00</p>
-              </div>
+            <h2 className="text-xl font-semibold mb-4">Account Summary</h2>
+            <div className="space-y-3">
+              {/* BUG: Incorrect total calculation */}
+              <p className="text-gray-700">Total Value: <span className="font-semibold">$68,000</span></p>
+              <p className="text-gray-700">Total ROI: <span className="font-semibold text-green-600">+8.2%</span></p>
+              <p className="text-gray-700">Risk Level: <span className="font-semibold text-yellow-600">Moderate</span></p>
+              {/* BUG: Missing currency symbol consistency */}
+              <p className="text-gray-700">Cash Balance: <span className="font-semibold">2500</span></p>
             </div>
           </div>
-
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm">🏦</span>
-                </div>
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Loan Pending</p>
-                <p className="text-2xl font-semibold text-gray-900">$5,000.00</p>
-              </div>
-            </div>
-          </div>
+          
+          <LoanSummaryWidget />
         </div>
 
         {/* Chart Section */}

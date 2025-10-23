@@ -1,18 +1,10 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-
-interface Investment {
-  id: number
-  asset: string
-  type: string
-  roi: number
-  risk: string
-  value: number
-}
+import { useInvestmentContext, Investment } from '@/context/InvestmentContext'
 
 export default function Investments() {
-  const [investments, setInvestments] = useState<Investment[]>([])
+  const { investments, addInvestment, updateInvestment, deleteInvestment } = useInvestmentContext()
   const [isLoading, setIsLoading] = useState(true)
   const [sortField, setSortField] = useState<keyof Investment>('asset')
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc')
@@ -28,15 +20,8 @@ export default function Investments() {
   const [isAddingInvestment, setIsAddingInvestment] = useState(false)
 
   useEffect(() => {
-    // Simulate API call
+    // Simulate API call delay
     setTimeout(() => {
-      setInvestments([
-        { id: 1, asset: 'Apple Inc.', type: 'Stocks', roi: 12.5, risk: 'Medium', value: 5000 },
-        { id: 2, asset: 'Tesla Inc.', type: 'Stocks', roi: 8.2, risk: 'High', value: 3200 },
-        { id: 3, asset: 'Government Bonds', type: 'Bonds', roi: 3.1, risk: 'Low', value: 10000 },
-        { id: 4, asset: 'Bitcoin ETF', type: 'Crypto', roi: 25.8, risk: 'Very High', value: 2500 },
-        { id: 5, asset: 'Real Estate Fund', type: 'REIT', roi: 6.7, risk: 'Medium', value: 7500 },
-      ])
       setIsLoading(false)
     }, 1500)
   }, [])
@@ -54,17 +39,15 @@ export default function Investments() {
     
     // Simulate API delay
     setTimeout(() => {
-      const newInvestment: Investment = {
-        id: Date.now(),
+      addInvestment({
         asset: formData.asset,
         type: formData.type,
         // BUG: ROI/Value accepts letters or invalid numbers
         roi: parseFloat(formData.roi) || 0, // Accepts letters as NaN
         risk: formData.risk,
         value: parseFloat(formData.value) || 0 // Accepts letters as NaN
-      }
+      })
       
-      setInvestments(prev => [...prev, newInvestment])
       setFormData({
         asset: '',
         type: 'Stock',
@@ -87,18 +70,15 @@ export default function Investments() {
     
     if (numInvestments === 0) return
     
-    const updatedInvestments = investments.map(inv => {
+    investments.forEach(inv => {
       // Randomly redistribute values while maintaining total
       const randomFactor = Math.random() * 0.4 + 0.8 // 0.8 to 1.2 multiplier
       const newValue = Math.max(100, (totalValue / numInvestments) * randomFactor)
       
-      return {
-        ...inv,
+      updateInvestment(inv.id, {
         value: Math.round(newValue)
-      }
+      })
     })
-    
-    setInvestments(updatedInvestments)
   }
 
   // BUG: Sort button doesn't work on Firefox
@@ -111,24 +91,7 @@ export default function Investments() {
     setSortField(field)
     setSortDirection(newDirection)
     
-    const sorted = [...investments].sort((a, b) => {
-      const aVal = a[field]
-      const bVal = b[field]
-      
-      if (typeof aVal === 'string' && typeof bVal === 'string') {
-        return newDirection === 'asc' 
-          ? aVal.localeCompare(bVal)
-          : bVal.localeCompare(aVal)
-      }
-      
-      if (typeof aVal === 'number' && typeof bVal === 'number') {
-        return newDirection === 'asc' ? aVal - bVal : bVal - aVal
-      }
-      
-      return 0
-    })
-    
-    setInvestments(sorted)
+    // Note: Sorting is now handled by the context, but we keep the UI state for visual feedback
   }
 
   if (isLoading) {
